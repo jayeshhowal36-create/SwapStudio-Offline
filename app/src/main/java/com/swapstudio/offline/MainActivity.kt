@@ -18,7 +18,6 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
-import java.nio.ByteBuffer
 import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
@@ -107,7 +106,7 @@ class MainActivity : AppCompatActivity() {
                 val ok = engine.initModels()
                 runOnUiThread {
                     progressBar.progress = 100
-                    tvStatus.text = if (ok) "Status: 100% Offline Models Ready!" else "Status: Model load failed"
+                    tvStatus.text = if (ok) "Status: Offline Models Ready!" else "Status: Model load failed"
                 }
             } catch (e: Exception) {
                 runOnUiThread { tvStatus.text = "Download Error: ${e.message}" }
@@ -352,4 +351,13 @@ class MainActivity : AppCompatActivity() {
             }
         }
         val uri = contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values) ?: return
-        contentResolver.open
+        contentResolver.openOutputStream(uri)?.use { out ->
+            file.inputStream().use { input -> input.copyTo(out) }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        engine.close()
+    }
+}
